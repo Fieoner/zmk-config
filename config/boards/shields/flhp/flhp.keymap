@@ -6,6 +6,7 @@
 #include <dt-bindings/zmk/outputs.h>
 
 / {
+
 	keymap {
         compatible = "zmk,keymap";
 
@@ -21,9 +22,9 @@
         bluetooth_layer {
 			bindings = <
 		&bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 2 &bt BT_SEL 5 &out OUT_USB &out OUT_USB
-		&bt BT_SEL 0 &trans       &bt BT_SEL 3 &bt BT_SEL 4 &bootloader  &out OUT_BLE
+		&bt BT_SEL 0 &trans       &bt BT_SEL 3 &bt BT_SEL 4 &trans       &out OUT_BLE
 		&bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 3 &bt BT_SEL 4 &bt BT_SEL 5 &out OUT_BLE
-		             &trans       &trans       &trans       &trans
+		             &bt BT_CLR   &trans       &bootloader  &sys_reset
 			>;
 		};
 
@@ -43,6 +44,6 @@
 		&kp LCTRL &kp LALT  &kp LGUI  &kp LSHFT &kp GRAVE &kp BSLH
 		          &trans    &trans    &trans    &trans
 			>;
-		};	
+		};
     };
 };

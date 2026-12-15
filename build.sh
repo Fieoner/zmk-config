@@ -11,10 +11,15 @@ build() {
     local shield=$1
     local extra_modules=$2
     local output_name=$3
+    local board="${4:-$BOARD}"
+    local snippet_arg=""
+    if [ -n "$ZMK_LOGGING" ]; then
+        snippet_arg="-S zmk-usb-logging"
+    fi
 
-    echo "=== Building $output_name ==="
+    echo "=== Building $output_name (board: $board) ==="
     docker exec -w "$BUILD_DIR" "$CONTAINER" \
-        west build -o=-j12 -p -b "$BOARD" -- \
+        west build -o=-j12 -p -b "$board" $snippet_arg -- \
         -DZMK_CONFIG="$CONFIG" \
         -DSHIELD="$shield" \
         ${extra_modules:+"-DZMK_EXTRA_MODULES=$extra_modules"}
@@ -40,10 +45,22 @@ build_dongle() {
 
 case "${1:-all}" in
     left)
-        build "charybdis_left" "/workspaces/zmk-modules/zmk-input-processor-text-mode/" "charybdis_left.uf2"
+        build "charybdis_left" "/workspaces/zmk-modules/zmk-input-processor-text-mode;/workspaces/zmk-modules/zmk-behavior-mouse-wiggler" "charybdis_left.uf2"
         ;;
     right)
-        build "charybdis_right" "/workspaces/zmk-modules/zmk-pmw3610-driver/" "charybdis_right.uf2"
+        build "charybdis_right" "/workspaces/zmk-modules/zmk-pmw3610-driver;/workspaces/zmk-modules/zmk-behavior-mouse-wiggler" "charybdis_right.uf2"
+        ;;
+    flhp)
+        build "flhp" "" "flhp.uf2"
+        ;;
+    flkb)
+        build "flkb" "" "flkb.uf2"
+        ;;
+    flkb-dongle)
+        build "flkb_dongle_central" "" "flkb_dongle_central.uf2" "xiao_ble"
+        ;;
+    flkb-peripheral)
+        build "flkb_dongle_peripheral" "" "flkb_dongle_peripheral.uf2"
         ;;
     reset)
         build "settings_reset" "" "settings_reset.uf2"
@@ -52,13 +69,13 @@ case "${1:-all}" in
         build_dongle
         ;;
     all)
-        build "charybdis_left" "/workspaces/zmk-modules/zmk-input-processor-text-mode/" "charybdis_left.uf2"
-        build "charybdis_right" "/workspaces/zmk-modules/zmk-pmw3610-driver/" "charybdis_right.uf2"
+        build "charybdis_left" "/workspaces/zmk-modules/zmk-input-processor-text-mode;/workspaces/zmk-modules/zmk-behavior-mouse-wiggler" "charybdis_left.uf2"
+        build "charybdis_right" "/workspaces/zmk-modules/zmk-pmw3610-driver;/workspaces/zmk-modules/zmk-behavior-mouse-wiggler" "charybdis_right.uf2"
         build "settings_reset" "" "settings_reset.uf2"
         build_dongle
         ;;
     *)
-        echo "Usage: $0 {left|right|reset|dongle|all}"
+        echo "Usage: $0 {left|right|flhp|flkb|flkb-dongle|flkb-peripheral|reset|dongle|all}"
         echo "  DONGLE_TARGET=Name  keyboard name to pair with (default: Charybdis)"
         exit 1
         ;;

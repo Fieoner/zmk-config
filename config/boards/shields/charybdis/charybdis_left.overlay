@@ -70,16 +70,16 @@
         compatible = "zmk,input-listener";
         device = <&trackball_split>;
         /* Default: normal mouse movement */
-        input-processors = <&zip_xy_scaler_move 1 1>;
+        input-processors = <&zip_xy_scaler_move 1 4>;
 
         /* Layers 2,3: scroll mode */
         scroll_layer_2 {
             layers = <2>;
-            input-processors = <&zip_xy_to_scroll &zip_scroll_scaler 1 8>;
+            input-processors = <&zip_xy_to_scroll &zip_scroll_scaler 1 32>;
         };
         scroll_layer_3 {
             layers = <3>;
-            input-processors = <&zip_xy_to_scroll &zip_scroll_scaler 1 8>;
+            input-processors = <&zip_xy_to_scroll &zip_scroll_scaler 1 32>;
         };
 
         /* Layer 1: text mode - arrow keys from trackball movement */

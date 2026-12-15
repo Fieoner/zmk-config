@@ -1,0 +1,5 @@
+config SHIELD_FLKB_DONGLE_CENTRAL
+	def_bool $(shields_list_contains,flkb_dongle_central)
+
+config SHIELD_FLKB_DONGLE_PERIPHERAL
+	def_bool $(shields_list_contains,flkb_dongle_peripheral)

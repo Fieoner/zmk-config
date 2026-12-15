@@ -34,41 +34,54 @@
 
     combos {
         compatible = "zmk,combos";
+	combo_gaming {
+	    timeout-ms = <50>;
+	    key-positions = <0 10 20>;
+	    bindings = <&tog 7>;
+	    slow-release;
+	};
 	combo_mouse_1 {
 	    timeout-ms = <80>;
 	    key-positions = <28 29>;
 	    bindings = <&mkp LCLK>;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	combo_ctl_s {
 	    timeout-ms = <80>;
 	    key-positions = <20 31>;
 	    bindings = <&kp LC(S)>;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	combo_ctl_w {
 	    timeout-ms = <80>;
 	    key-positions = <10 31>;
 	    bindings = <&kp LC(W)>;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	/*
 	combo_dataloader {
 	    timeout-ms = <80>;
 	    key-positions = <10 12 18 3>;
 	    bindings = <&dataloader_macro>;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	combo_config {
 	    timeout-ms = <80>;
 	    key-positions = <7 8 23 26>;
 	    bindings = <&config_macro>;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	combo_the {
 	    timeout-ms = <80>;
 	    key-positions = <2 4 15>;
 	    bindings = <&the_macro>;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	combo_accessor {
 	    timeout-ms = <80>;
 	    key-positions = <10 11 23>;
 	    bindings = <&accessor_macro>;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	*/
 
@@ -76,6 +89,7 @@
             timeout-ms = <50>;
             key-positions = <4 31>;
             bindings = <&caps_word>;
+	    layers = <0 1 2 3 4 5 6>;
 	};
  
         combo_esc {
@@ -83,6 +97,7 @@
             key-positions = <12 13>;
             bindings = <&kp ESC>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
         
            combo_ent {
@@ -90,6 +105,7 @@
             key-positions = <13 24>;
             bindings = <&kp RET>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_bksp {
@@ -97,6 +113,7 @@
             key-positions = <10 20>;
             bindings = <&kp BKSP>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_lalt {
@@ -104,6 +121,7 @@
             key-positions = <1 12>;
             bindings = <&kp LALT>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_lgui {
@@ -111,6 +129,7 @@
             key-positions = <1 13>;
             bindings = <&kp LGUI>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_lctl {
@@ -118,6 +137,7 @@
             key-positions = <2 13>;
             bindings = <&kp LCTRL>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_ralt {
@@ -125,6 +145,7 @@
             key-positions = <8 17>;
             bindings = <&kp RALT>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_rgui {
@@ -132,6 +153,7 @@
             key-positions = <8 16>;
             bindings = <&kp RGUI>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_rctl {
@@ -139,6 +161,7 @@
             key-positions = <7 16>;
             bindings = <&kp RCTRL>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_gallium {
@@ -146,42 +169,49 @@
             key-positions = <5 25>;
             bindings = <&tog 1>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 	combo_laltgui {
             timeout-ms = <50>;
             key-positions = <11 2 3>;
             bindings = <&kp LA(LGUI)>;
             slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 	combo_laltctl {
             timeout-ms = <50>;
             key-positions = <1 12 3>;
             bindings = <&kp LA(LCTL)>;
             slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 	combo_lguictl {
             timeout-ms = <50>;
             key-positions = <1 2 13>;
             bindings = <&kp LG(LCTL)>;
 	    slow-release;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	combo_raltgui {
 	    timeout-ms = <50>;
 	    key-positions = <6 7 18>;
 	    bindings = <&kp RA(RGUI)>;
 	    slow-release;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	combo_raltctl {
 	    timeout-ms = <50>;
 	    key-positions = <6 17 8>;
 	    bindings = <&kp RA(RCTL)>;
 	    slow-release;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 	combo_rguictl {
 	    timeout-ms = <50>;
 	    key-positions = <16 7 8>;
 	    bindings = <&kp RG(RCTL)>;
 	    slow-release;
+	    layers = <0 1 2 3 4 5 6>;
 	};
 
 			// home row combos
@@ -193,6 +223,7 @@
             key-positions = <31 13>;
             bindings = <&kp LALT>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_lhome_altgui {
@@ -200,6 +231,7 @@
             key-positions = <31 12 13>;
             bindings = <&kp LA(LGUI)>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_lhome_altctl {
@@ -207,6 +239,7 @@
             key-positions = <31 11 13>;
             bindings = <&kp LA(LCTL)>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_lhome_altguictl {
@@ -214,6 +247,7 @@
             key-positions = <31 11 12 13>;
             bindings = <&kp LA(LG(LCTRL))>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
         
            combo_lhome_gui {
@@ -221,6 +255,7 @@
             key-positions = <31 12>;
             bindings = <&kp LGUI>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
         
            combo_lhome_guictl {
@@ -228,6 +263,7 @@
             key-positions = <31 11 12>;
             bindings = <&kp LG(LCTRL)>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
         
            combo_lhome_ctl {
@@ -235,6 +271,7 @@
             key-positions = <31 11>;
             bindings = <&kp LCTRL>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
 		// right side
@@ -244,6 +281,7 @@
             key-positions = <32 16>;
             bindings = <&kp RALT>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_rhome_altgui {
@@ -251,6 +289,7 @@
             key-positions = <32 17 16>;
             bindings = <&kp RA(RGUI)>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_rhome_altctl {
@@ -258,6 +297,7 @@
             key-positions = <32 18 16>;
             bindings = <&kp RA(RCTL)>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
            combo_rhome_altguictl {
@@ -265,6 +305,7 @@
             key-positions = <32 18 17 16>;
             bindings = <&kp RA(RG(RCTRL))>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
         
            combo_rhome_gui {
@@ -272,6 +313,7 @@
             key-positions = <32 17>;
             bindings = <&kp RGUI>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
         
            combo_rhome_guictl {
@@ -279,6 +321,7 @@
             key-positions = <32 18 17>;
             bindings = <&kp RG(RCTRL)>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
         
            combo_rhome_ctl {
@@ -286,6 +329,7 @@
             key-positions = <32 18>;
             bindings = <&kp RCTRL>;
 	    slow-release;
+            layers = <0 1 2 3 4 5 6>;
         };
 
 	   combo_hyper_lt {
@@ -293,6 +337,7 @@
 		   key-positions = <31 0>;
 		   bindings = <&kp LC(LG(LALT))>;
 		   slow-release;
+	       layers = <0 1 2 3 4 5 6>;
 	   };
 
 	   combo_hyper_rt {
@@ -300,6 +345,7 @@
 		   key-positions = <32 9>;
 		   bindings = <&kp LC(LG(LALT))>;
 		   slow-release;
+	       layers = <0 1 2 3 4 5 6>;
 	   };
 
 	   combo_hyper_l {
@@ -307,6 +353,7 @@
 		   key-positions = <21 22>;
 		   bindings = <&kp LC(LG(LALT))>;
 		   slow-release;
+	       layers = <0 1 2 3 4 5 6>;
 	   };
 
 	   combo_hyper_r {
@@ -314,6 +361,7 @@
 		   key-positions = <27 28>;
 		   bindings = <&kp LC(LG(LALT))>;
 		   slow-release;
+	       layers = <0 1 2 3 4 5 6>;
 	   };
 
         
@@ -382,7 +430,16 @@
 		&trans &mkp LCLK &mkp MCLK &mkp RCLK &trans        		&trans &mkp LCLK &mkp MCLK &mkp RCLK &trans
           				&trans &trans  				&trans &trans
 		>;
-		};	
-        
+		};
+
+		gaming_layer {
+		bindings = <
+		&kp Q &kp W &kp E &kp R &kp T 						&kp Y &kp U  &kp I    &kp O   &kp P
+		&kp A &kp S &kp D &kp F &kp G 			        	        &kp H &kp J &kp K &kp L &kp SCLN
+		&kp FSLH &kp Z &kp X &kp C &kp V 				        &kp B &kp N &kp M  &kp CMMA &kp DOT
+          				&kp SPC &kp TAB  				&kp BKSP &kp RET
+		>;
+		};
+
 	};
 };

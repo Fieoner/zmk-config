@@ -1,0 +1,23 @@
+if SHIELD_FLKB_DONGLE_CENTRAL
+
+config ZMK_KEYBOARD_NAME
+	default "FLKB"
+
+config ZMK_SPLIT_ROLE_CENTRAL
+	default y
+
+endif
+
+if SHIELD_FLKB_DONGLE_PERIPHERAL
+
+config ZMK_KEYBOARD_NAME
+	default "FLKB_P"
+
+endif
+
+if SHIELD_FLKB_DONGLE_CENTRAL || SHIELD_FLKB_DONGLE_PERIPHERAL
+
+config ZMK_SPLIT
+	default y
+
+endif
