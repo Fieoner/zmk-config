@@ -1,85 +1,124 @@
 #!/bin/bash
-set -e
+# Build firmware locally with the official ZMK build container.
+#
+# Expected layout (siblings of this repo):
+#   ../zmk                                        zmkfirmware/zmk (west init -l app && west update)
+#   ../zmk-modules/zmk-pmw3610-driver             badjeff/zmk-pmw3610-driver
+#   ../zmk-modules/zmk-input-processor-text-mode  charybdis text layer
+#   ../zmk-modules/zmk-behavior-mouse-wiggler     charybdis wiggler combo
+#
+# Usage: ./build.sh [target...]   (default: all)
+# Output: ./firmware/<target>.uf2, logs in ./firmware/logs/
+# ZMK_LOGGING=1 ./build.sh ...   adds the zmk-usb-logging snippet
+set -euo pipefail
 
-CONTAINER=$(docker ps | grep 'vsc-zmk' | awk '{print $1}')
-BUILD_DIR="/workspaces/zmk/app"
-CONFIG="/workspaces/zmk-config/config"
-BOARD="nice_nano//zmk"
-OUTPUT_DIR="/workspaces/zmk-config"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CONFIG_REPO="$(cd "$(dirname "$0")" && pwd)"
+OUT="$CONFIG_REPO/firmware"
+ENGINE="${CONTAINER_ENGINE:-$(command -v podman || command -v docker)}"
+IMAGE="${ZMK_IMAGE:-docker.io/zmkfirmware/zmk-build-arm:4.1-branch}"
+MODS=/workspaces/zmk-modules
+JOBS="${JOBS:-$(nproc)}"
+SNIPPET="${ZMK_LOGGING:+-S zmk-usb-logging}"
 
-build() {
-    local shield=$1
-    local extra_modules=$2
-    local output_name=$3
-    local board="${4:-$BOARD}"
-    local snippet_arg=""
-    if [ -n "$ZMK_LOGGING" ]; then
-        snippet_arg="-S zmk-usb-logging"
-    fi
+NANO="nice_nano//zmk"
+XIAO="xiao_ble//zmk"
 
-    echo "=== Building $output_name (board: $board) ==="
-    docker exec -w "$BUILD_DIR" "$CONTAINER" \
-        west build -o=-j12 -p -b "$board" $snippet_arg -- \
-        -DZMK_CONFIG="$CONFIG" \
-        -DSHIELD="$shield" \
-        ${extra_modules:+"-DZMK_EXTRA_MODULES=$extra_modules"}
+# name | board | shield | extra modules
+TARGETS=(
+  "charybdis_left|$NANO|charybdis_left|$MODS/zmk-input-processor-text-mode;$MODS/zmk-behavior-mouse-wiggler"
+  "charybdis_right|$NANO|charybdis_right|$MODS/zmk-pmw3610-driver;$MODS/zmk-behavior-mouse-wiggler"
+  "flkb|$NANO|flkb|"
+  "flkb_dongle_central|xiao_ble|flkb_dongle_central|"
+  "flkb_dongle_peripheral|$NANO|flkb_dongle_peripheral|"
+  "flhp|$NANO|flhp|"
+  "handpump|$NANO|handpump|"
+  "lily58_left|$NANO|splitkb_aurora_lily58_left|"
+  "lily58_right|$NANO|splitkb_aurora_lily58_right|"
+  "cradio_left|$NANO|cradio_left|"
+  "cradio_right|$NANO|cradio_right|"
+  "skeletyl_left|$NANO|tbkmini_left|"
+  "skeletyl_right|$NANO|tbkmini_right|"
+  "gh|$NANO|gh|"
+  "gh5|$XIAO|gh5|"
+  "ghfb|$XIAO|ghfb|"
+  "settings_reset|$NANO|settings_reset|"
+)
 
-    docker exec "$CONTAINER" cp "$BUILD_DIR/build/zephyr/zmk.uf2" "$OUTPUT_DIR/$output_name"
-    echo "=== $output_name done ==="
+run() {
+  "$ENGINE" run --rm --security-opt label=disable \
+    -v "$ROOT/zmk:/workspaces/zmk" \
+    -v "$CONFIG_REPO:/workspaces/zmk-config" \
+    -v "$ROOT/zmk-modules:/workspaces/zmk-modules" \
+    "$IMAGE" bash -c "$1"
+}
+
+build_target() {
+  local name=$1 board=$2 shield=$3 mods=$4
+  echo "=== $name ($shield on $board)"
+  if run "cd /workspaces/zmk/app && west build -o=-j$JOBS -p -d /tmp/build -b '$board' $SNIPPET -- \
+        -DZMK_CONFIG=/workspaces/zmk-config/config -DSHIELD='$shield' \
+        ${mods:+\"-DZMK_EXTRA_MODULES=$mods\"} \
+      && cp /tmp/build/zephyr/zmk.uf2 /workspaces/zmk-config/firmware/$name.uf2" \
+      >"$OUT/logs/$name.log" 2>&1; then
+    echo "    ok"
+  else
+    echo "    FAILED (see firmware/logs/$name.log)"; FAILED+=("$name")
+  fi
 }
 
 build_dongle() {
-    local board="${DONGLE_BOARD:-xiao_ble}"
-    local target_name="${DONGLE_TARGET:-Charybdis}"
-    echo "=== Building dongle.uf2 (board: $board, target: $target_name) ==="
-    docker exec -w /workspaces/zmk "$CONTAINER" \
-        west build -o=-j12 -p -b "$board" \
-        -s /workspaces/zmk-config/dongle \
-        -d /workspaces/zmk-config/dongle/build \
-        -- -DBOARD_ROOT=/workspaces/zmk/app/module \
-        -DDONGLE_TARGET_NAME="$target_name"
-
-    docker exec "$CONTAINER" cp /workspaces/zmk-config/dongle/build/zephyr/zephyr.uf2 "$OUTPUT_DIR/dongle.uf2"
-    echo "=== dongle.uf2 done ==="
+  local board="${DONGLE_BOARD:-xiao_ble}" target="${DONGLE_TARGET:-Charybdis}"
+  echo "=== dongle ($board, pairs with \"$target\")"
+  if run "cd /workspaces/zmk && west build -o=-j$JOBS -p -b '$board' \
+        -s /workspaces/zmk-config/dongle -d /tmp/build -- \
+        -DBOARD_ROOT=/workspaces/zmk/app/module -DDONGLE_TARGET_NAME='$target' \
+      && cp /tmp/build/zephyr/zephyr.uf2 /workspaces/zmk-config/firmware/dongle.uf2" \
+      >"$OUT/logs/dongle.log" 2>&1; then
+    echo "    ok"
+  else
+    echo "    FAILED (see firmware/logs/dongle.log)"; FAILED+=("dongle")
+  fi
 }
 
-case "${1:-all}" in
-    left)
-        build "charybdis_left" "/workspaces/zmk-modules/zmk-input-processor-text-mode;/workspaces/zmk-modules/zmk-behavior-mouse-wiggler" "charybdis_left.uf2"
-        ;;
-    right)
-        build "charybdis_right" "/workspaces/zmk-modules/zmk-pmw3610-driver;/workspaces/zmk-modules/zmk-behavior-mouse-wiggler" "charybdis_right.uf2"
-        ;;
-    flhp)
-        build "flhp" "" "flhp.uf2"
-        ;;
-    flkb)
-        build "flkb" "" "flkb.uf2"
-        ;;
-    flkb-dongle)
-        build "flkb_dongle_central" "" "flkb_dongle_central.uf2" "xiao_ble"
-        ;;
-    flkb-peripheral)
-        build "flkb_dongle_peripheral" "" "flkb_dongle_peripheral.uf2"
-        ;;
-    reset)
-        build "settings_reset" "" "settings_reset.uf2"
-        ;;
-    dongle)
-        build_dongle
-        ;;
-    all)
-        build "charybdis_left" "/workspaces/zmk-modules/zmk-input-processor-text-mode;/workspaces/zmk-modules/zmk-behavior-mouse-wiggler" "charybdis_left.uf2"
-        build "charybdis_right" "/workspaces/zmk-modules/zmk-pmw3610-driver;/workspaces/zmk-modules/zmk-behavior-mouse-wiggler" "charybdis_right.uf2"
-        build "settings_reset" "" "settings_reset.uf2"
-        build_dongle
-        ;;
-    *)
-        echo "Usage: $0 {left|right|flhp|flkb|flkb-dongle|flkb-peripheral|reset|dongle|all}"
-        echo "  DONGLE_TARGET=Name  keyboard name to pair with (default: Charybdis)"
-        exit 1
-        ;;
-esac
+usage() {
+  echo "Usage: $0 [all|dongle|charybdis|<target>...]"
+  echo "Targets:"; for t in "${TARGETS[@]}"; do echo "  ${t%%|*}"; done; echo "  dongle"
+  echo "Env: DONGLE_BOARD (xiao_ble|nice_nano), DONGLE_TARGET (BLE name), CONTAINER_ENGINE, ZMK_IMAGE"
+  exit 1
+}
 
-echo "=== Done ==="
-ls -lh "$OUTPUT_DIR"/*.uf2 2>/dev/null
+mkdir -p "$OUT/logs"
+FAILED=()
+[ $# -eq 0 ] && set -- all
+
+for arg in "$@"; do
+  # old target names
+  case "$arg" in
+    left) arg=charybdis_left ;; right) arg=charybdis_right ;; reset) arg=settings_reset ;;
+    flkb-dongle) arg=flkb_dongle_central ;; flkb-peripheral) arg=flkb_dongle_peripheral ;;
+  esac
+  case "$arg" in
+    -h|--help) usage ;;
+    all) for t in "${TARGETS[@]}"; do IFS='|' read -r n b s m <<<"$t"; build_target "$n" "$b" "$s" "$m"; done; build_dongle ;;
+    dongle) build_dongle ;;
+    *)
+      found=0
+      # exact name first; otherwise a prefix like "charybdis" -> both halves
+      for t in "${TARGETS[@]}"; do
+        IFS='|' read -r n b s m <<<"$t"
+        if [[ "$n" == "$arg" ]]; then build_target "$n" "$b" "$s" "$m"; found=1; fi
+      done
+      if [ $found -eq 0 ]; then
+        for t in "${TARGETS[@]}"; do
+          IFS='|' read -r n b s m <<<"$t"
+          if [[ "$n" == "${arg}_"* ]]; then build_target "$n" "$b" "$s" "$m"; found=1; fi
+        done
+      fi
+      [ $found -eq 1 ] || { echo "Unknown target: $arg"; usage; }
+      ;;
+  esac
+done
+
+echo; ls -lh "$OUT"/*.uf2 2>/dev/null || true
+if [ ${#FAILED[@]} -gt 0 ]; then echo "Failed: ${FAILED[*]}"; exit 1; fi
